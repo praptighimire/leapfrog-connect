@@ -1,0 +1,7 @@
+lc_env/
+*/lc_env/
+**/lc_env/
+venv/
+.env
+__pycache__/
+*.pyc
