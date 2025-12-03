@@ -1,36 +1,17 @@
 from langchain_openai import ChatOpenAI
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-
-def summarize_docs(docs):
+def summarize_docs(docs, llm):
     """
-    Summarize documents with headings, bullet points, and metrics.
+    Summarize a list of documents using the LLM.
     """
     text = "\n".join([d.page_content for d in docs])
-    
+
     prompt = f"""
-    You are an expert business analyst. Summarize the following information
-    about a business process automation idea. Make the summary structured 
-    with headings and bullet points. Include key metrics or numbers if mentioned.
-    
-    Information:
-    {text}
+You are a business analyst. Summarize the following information
+about a business process automation idea. Include key points,
+market trends, and notable metrics.
 
-    Return the summary in this format:
-
-    ### Key Points
-    - Bullet 1
-    - Bullet 2
-    - ...
-
-    ### Market Trends
-    - Trend 1
-    - Trend 2
-    - ...
-
-    ### Notable Metrics
-    - Metric 1
-    - Metric 2
-    - ...
-    """
+Information:
+{text}
+"""
     return llm.invoke(prompt).content

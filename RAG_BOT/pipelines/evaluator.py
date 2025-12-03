@@ -1,24 +1,19 @@
 from tools.cost_estimator import cost_estimator_tool
 from tools.risk_assessment import risk_assessment_tool
 from tools.workflow_designer import workflow_designer_tool
-from langchain_openai import ChatOpenAI
 
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
-
-def evaluate_idea(idea, context_summary):
+def evaluate_idea(idea, context_summary, llm):
     """
-    Evaluate a single automation idea with cost, risk, workflow, and LLM analysis.
-    Safely handles idea input (string or dict).
+    Evaluate a single automation idea: cost, risk, workflow, and overall analysis.
     """
-    #Ensure idea is string
     idea_text = idea if isinstance(idea, str) else idea.get("input", str(idea))
 
-    #Tools
-    cost = cost_estimator_tool(idea_text)
-    risks = risk_assessment_tool(idea_text)
-    workflow = workflow_designer_tool(idea_text)
+    #tools
+    cost = cost_estimator_tool(idea_text, llm)
+    risks = risk_assessment_tool(idea_text, llm)
+    workflow = workflow_designer_tool(idea_text, llm)
 
-    #LLM prompt
+    #LLM prompt for overall analysis
     prompt = f"""
 Automation Idea: {idea_text}
 

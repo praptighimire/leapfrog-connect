@@ -1,54 +1,44 @@
-from langchain_core.runnables import RunnableSequence, RunnableParallel
-from pipelines.retrieval import retriever
+from langchain_openai import ChatOpenAI
+from langchain_core.documents import Document
 from pipelines.summarizer import summarize_docs
 from pipelines.evaluator import evaluate_idea
-from langchain_core.documents import Document  
 
-def process_single_idea(idea):
-    #Ensure idea is string
-    idea_text = idea if isinstance(idea, str) else idea.get("input", str(idea))
+llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
-    #Retrieve documents from Wikipedia
-    docs = retriever.load(f"{idea_text} business process automation")
-
-    #Extract source titles
-    source_pages = []
-    for doc in docs:
-        if hasattr(doc, "metadata") and "source" in doc.metadata:
-            source_pages.append(doc.metadata["source"])
-
-    #incase wikipedia returns nothing(fallback dummy docs)
-    if not docs:
-        docs = [
-            Document(
-                page_content=(
-                    "Business process automation involves using technology "
-                    "to streamline repetitive tasks, improve efficiency, "
-                    "and reduce costs. Market trends indicate growing adoption "
-                    "of AI-driven solutions. Similar systems include workflow "
-                    "automation tools and RPA platforms."
-                ),
-                metadata={"source": "Dummy content – not from Wikipedia"}
+def retrieve_docs(idea_text):
+    """
+    Retrieve documents for the idea. 
+    Currently returns dummy content if no real retriever is available.
+    """
+    return [
+        Document(
+            page_content=(
+                f"Business process automation involves using technology "
+                f"to streamline repetitive tasks, improve efficiency, "
+                f"and reduce costs. Market trends show growing adoption "
+                f"of AI-driven solutions. Similar systems include workflow "
+                f"automation tools and RPA platforms."
             )
-        ]
-        source_pages = ["Dummy content – not from Wikipedia"]
+        )
+    ]
+
+def process_single_idea(idea_text):
+    #Retrieve 
+    docs = retrieve_docs(idea_text)
 
     #Summarize
-    summary = summarize_docs(docs)
+    summary = summarize_docs(docs, llm)
 
-    #Evaluate 
-    evaluation = evaluate_idea(idea_text, summary)
+    #Evaluate
+    evaluation = evaluate_idea(idea_text, summary, llm)
 
-    #Include the source pages in the result(optional)
-    evaluation["wikipedia_sources"] = source_pages
     return evaluation
 
 def process_multiple_ideas(ideas):
-    parallel_tasks = {
-        idea: (lambda x=idea: process_single_idea(x)) #builds a dictionary of parallel tasks
-        for idea in ideas
-    }
-    return RunnableParallel(**parallel_tasks).invoke({})
+    results = {}
+    for idea in ideas:
+        results[idea] = process_single_idea(idea)
+    return results
 
 if __name__ == "__main__":
     ideas = [
@@ -56,15 +46,12 @@ if __name__ == "__main__":
         "Automate invoice processing",
     ]
 
-    result = process_multiple_ideas(ideas)
+    results = process_multiple_ideas(ideas)
 
-    #Pretty print 
-    for idea, data in result.items():
+    #Pretty print
+    for idea, data in results.items():
         print(f"\n=== {idea} ===\n")
-        print("### Wikipedia Sources:")
-        for src in data.get("wikipedia_sources", []):
-            print(f"- {src}")
-        print("\n### Analysis:")
+        print("### Analysis:")
         print(data["analysis"])
         print("\n### Cost:")
         print(data["cost"])

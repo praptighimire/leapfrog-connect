@@ -1,0 +1,8 @@
+# agent:
+# input_vec = model.encode(user_input, convert_to_tensor=True) #Convert user input into an embedding/vector, 
+# tensor -> numbers organized in rows and columns (and deeper layers)
+# Neural networks do math on tensors, not plain text.
+
+#pipeline
+from concurrent.futures import ThreadPoolExecutor
+# is importing a Python tool for running tasks in parallel.
