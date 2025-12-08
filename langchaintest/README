@@ -3,6 +3,23 @@
 # tensor -> numbers organized in rows and columns (and deeper layers)
 # Neural networks do math on tensors, not plain text.
 
+#temperature = 0: randomness
+
 #pipeline
 from concurrent.futures import ThreadPoolExecutor
 # is importing a Python tool for running tasks in parallel.
+
+# What the lambda function does:
+
+# lambda args: analyze_source(*args)
+
+
+# is just a short anonymous function that:
+
+# takes a tuple (text, dataset_name, index)
+
+# unpacks it using *args
+
+# sends those values into analyze_source(text, dataset_name, index)
+
+# So it is a compact way of calling analyze_source() for each item in sources.

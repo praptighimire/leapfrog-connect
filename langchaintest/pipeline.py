@@ -25,12 +25,11 @@ def lcel_pipeline():
     Loads 3 different sources from HuggingFace datasets,
     analyzes them in parallel, and generates a Markdown report.
     """
-    #Load datasets
-    news = load_dataset("ag_news", split="test[:3]")          # first 3 news articles
-    social = load_dataset("tweet_eval", "sentiment", split="train[:3]")  # first 3 tweets
-    blog = load_dataset("dbpedia_14", split="train[:3]")      # first 3 DBpedia abstracts
 
-    #Extract text from datasets
+    news = load_dataset("ag_news", split="test[:3]")          
+    social = load_dataset("tweet_eval", "sentiment", split="train[:3]") 
+    blog = load_dataset("dbpedia_14", split="train[:3]")     
+
     sources = []
     for i, item in enumerate(news):
         sources.append((item["text"], "AG News", i))
@@ -39,12 +38,11 @@ def lcel_pipeline():
     for i, item in enumerate(blog):
         sources.append((item["content"], "DBpedia", i))
 
-    #Analyze sources in parallel
+
     results = []
     with ThreadPoolExecutor() as executor:
         results = list(executor.map(lambda args: analyze_source(*args), sources))
 
-    #Markdown report
     report = "# Content Audit Report\n\n"
     for i, res in enumerate(results, 1):
         report += f"-> Source {i} ({res['dataset']} - row {res['index']})\n"
@@ -53,7 +51,6 @@ def lcel_pipeline():
         report += f"- Readability: {res['readability']:.2f}\n"
         report += f"- Fact Check: {res['fact_check']}\n\n"
 
-    #recommendations
     report += "- Final Recommendations\n"
     for res in results:
         if "Negative" in res['tone'] or "Formal" in res['tone']:
@@ -64,6 +61,16 @@ def lcel_pipeline():
             report += f"- Source {res['index']} ({res['dataset']}): Verify facts (currently unverified).\n"
 
     return report
+
+
+
+
+
+
+
+
+
+
 
 if __name__ == "__main__":
     report = lcel_pipeline()

@@ -27,21 +27,13 @@
 #     else:
 #         return "No matching tool found. Please ask differently."
 
-#         if __name__=="__main__":
-#             print(agent("Is this statement correct?", "Python is a programming language."))
-#             print(agent("Rewrite this professionally","Please complete this report by monday"))
-#             print(agent("Make this easier to understand", "This is a simple sentence. It should be easy to read."))
-#             print(agent("Check the accuracy of this text", "There are 365 days in a year"))
-
-from sentence_transformers import SentenceTransformer, util #util -> useful helper functions for comparing or working with embeddings
+from sentence_transformers import SentenceTransformer, util                                                                                  #util -> useful helper functions for comparing or working with embeddings
 from tools.tone_analyzer import tone_analyzer_tool
 from tools.readability_score import readability_score_tool
 from tools.fact_check import fact_check_tool
 
-#Load embedding model
 model = SentenceTransformer('all-MiniLM-L6-v2')
 
-# Define the semantic description of each tool
 tool_intents = {
     "fact_check": "Check the factual correctness of a statement",
     "tone": "Rewrite text with a specific tone or style",
@@ -52,17 +44,16 @@ def choose_tool(user_input: str) -> str:
     """
     Chooses the most appropriate tool using semantic similarity.
     """
-    input_vec = model.encode(user_input, convert_to_tensor=True) #Convert user input into an embedding/vector, tensor -> numbers organized in rows and columns (and deeper layers)
+    input_vec = model.encode(user_input, convert_to_tensor=True)                                                                                           #tensor -> numbers organized in rows and columns (and deeper layers)
     best_tool = None
     best_score = -1
-
-    #checks how similar the user's input is to each tool description.
+                                                                                                                              
     for tool, intent_desc in tool_intents.items():
         intent_vec = model.encode(intent_desc, convert_to_tensor=True)
         score = util.pytorch_cos_sim(input_vec, intent_vec).item()
         if score > best_score:
             best_score = score
-            best_tool = tool
+            best_tool: str = tool
 
     return best_tool #type: ignore 
 
@@ -85,7 +76,19 @@ def agent(user_input: str, content: str) -> str:
 
 
 
-# Example usage
+
+
+
+
+
+
+
+
+
+
+
+
+
 if __name__ == "__main__":
     print(agent("Is this statement true?", "Python is a programming language."))
     print(agent("Rewrite this professionally", "Please complete this report by Monday"))

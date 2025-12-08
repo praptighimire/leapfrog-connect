@@ -8,12 +8,11 @@ def evaluate_idea(idea, context_summary, llm):
     """
     idea_text = idea if isinstance(idea, str) else idea.get("input", str(idea))
 
-    #tools
+    
     cost = cost_estimator_tool(idea_text, llm)
     risks = risk_assessment_tool(idea_text, llm)
     workflow = workflow_designer_tool(idea_text, llm)
 
-    #LLM prompt for overall analysis
     prompt = f"""
 Automation Idea: {idea_text}
 

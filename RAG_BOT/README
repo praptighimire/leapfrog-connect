@@ -1,0 +1,5 @@
+<!-- Document is a standardized container for text data in LangChain. It usually has:
+
+page_content → The actual text of the document.
+
+metadata → Extra info about the document (like source, author, date, etc.). -->
